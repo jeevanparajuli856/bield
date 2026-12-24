@@ -381,6 +381,23 @@ func TestRemote_protected_throughLink(t *testing.T) {
 	}
 }
 
+// Nor does a link on the way to a folder.
+func TestRemote_home_throughLink(t *testing.T) {
+	t.Parallel()
+	m := newMachine(t, "")
+	r := m.open(t)
+	if err := os.Symlink(filepath.Dir(m.home), filepath.Join(m.home, "up")); err != nil {
+		t.Fatal(err)
+	}
+	p := filepath.Join(m.home, "up", filepath.Base(m.home))
+	if _, err := r.Delete(t.Context(), []string{p}); status(err) != 400 || !strings.Contains(err.Error(), "the system depends on it") {
+		t.Errorf("Delete(%q) = %v, want a refusal", p, err)
+	}
+	if _, err := r.Rename(p, "renamed"); status(err) != 400 || !strings.Contains(err.Error(), "the system depends on it") {
+		t.Errorf("Rename(%q) = %v, want a refusal", p, err)
+	}
+}
+
 func TestRemote_Mkdir_Rename(t *testing.T) {
 	t.Parallel()
 	m := newMachine(t, "sh")

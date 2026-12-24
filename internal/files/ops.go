@@ -34,7 +34,11 @@ func init() {
 
 // guard refuses to touch p if the system depends on it, following links.
 func (r *Remote) guard(p, verb string) error {
-	resolved, err := r.sftp.RealPath(p)
+	resolve := r.resolveFolder
+	if r.sftp.Windows {
+		resolve = r.sftp.RealPath
+	}
+	resolved, err := resolve(p)
 	if err != nil {
 		resolved = p
 	}
