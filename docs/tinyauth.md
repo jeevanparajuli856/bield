@@ -74,6 +74,8 @@ BIELD_OIDC_ADMIN_GROUPS='["<admin group>"]'
 BIELD_OIDC_VIEWER_GROUPS='["<viewer group>"]'
 ```
 
+Take the subject IDs out when you switch. They keep working next to groups, so someone listed there keeps their role after they leave the group.
+
 ## How long a session lasts
 
 Bield renews the session with Tinyauth in the background. A session ends when the first of these happens:
